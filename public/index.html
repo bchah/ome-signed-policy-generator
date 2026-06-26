@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OME Signed Policy URL Generator</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎬 OvenMediaEngine</h1>
+            <h2>Signed Policy URL Generator</h2>
+            <p class="subtitle">Generate authenticated streaming URLs with time-based access control</p>
+        </header>
+
+        <form id="policyForm">
+            <!-- URL Configuration Section -->
+            <section class="form-section">
+                <h3>URL Configuration</h3>
+                
+                <div class="form-group">
+                    <label for="baseUrl">
+                        Base URL *
+                        <span class="help-text">e.g., rtmp://server:1935/app/stream, ws://server:3333/app/stream</span>
+                    </label>
+                    <input 
+                        type="text" 
+                        id="baseUrl" 
+                        name="baseUrl" 
+                        required
+                        placeholder="rtmp://myserver.com:1935/app/stream"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="secretKey">
+                        Secret Key *
+                        <span class="help-text">HMAC secret key from your OME Server.xml configuration</span>
+                    </label>
+                    <input 
+                        type="text" 
+                        id="secretKey" 
+                        name="secretKey" 
+                        required
+                        placeholder="Enter your secret key"
+                    >
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="policyQueryKey">
+                            Policy Query Key Name
+                            <span class="help-text">Default: policy</span>
+                        </label>
+                        <input 
+                            type="text" 
+                            id="policyQueryKey" 
+                            name="policyQueryKey" 
+                            value="policy"
+                            placeholder="policy"
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="signatureQueryKey">
+                            Signature Query Key Name
+                            <span class="help-text">Default: signature</span>
+                        </label>
+                        <input 
+                            type="text" 
+                            id="signatureQueryKey" 
+                            name="signatureQueryKey" 
+                            value="signature"
+                            placeholder="signature"
+                        >
+                    </div>
+                </div>
+            </section>
+
+            <!-- Policy Parameters Section -->
+            <section class="form-section">
+                <h3>Policy Parameters</h3>
+
+                <!-- URL Expire (Required) -->
+                <div class="policy-param required">
+                    <div class="param-header">
+                        <label>
+                            <strong>url_expire</strong> (Required)
+                            <span class="help-text">Time when the URL expires - rejects requests after this time</span>
+                        </label>
+                    </div>
+                    
+                    <div class="time-inputs">
+                        <div class="form-group">
+                            <label for="urlExpireDatetime">Absolute Time (Optional)</label>
+                            <input 
+                                type="datetime-local" 
+                                id="urlExpireDatetime" 
+                                name="urlExpireDatetime"
+                            >
+                        </div>
+                        
+                        <div class="offset-inputs">
+                            <span class="offset-label">OR Time from now:</span>
+                            <div class="offset-group">
+                                <input 
+                                    type="number" 
+                                    id="urlExpireDays" 
+                                    name="urlExpireDays" 
+                                    min="0" 
+                                    value="0"
+                                    placeholder="0"
+                                >
+                                <label for="urlExpireDays">days</label>
+                            </div>
+                            <div class="offset-group">
+                                <input 
+                                    type="number" 
+                                    id="urlExpireHours" 
+                                    name="urlExpireHours" 
+                                    min="0" 
+                                    value="0"
+                                    placeholder="0"
+                                >
+                                <label for="urlExpireHours">hours</label>
+                            </div>
+                            <div class="offset-group">
+                                <input 
+                                    type="number" 
+                                    id="urlExpireMinutes" 
+                                    name="urlExpireMinutes" 
+                                    min="0" 
+                                    value="5"
+                                    placeholder="5"
+                                >
+                                <label for="urlExpireMinutes">minutes</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- URL Activate (Optional) -->
+                <div class="policy-param optional">
+                    <div class="param-header">
+                        <label>
+                            <input type="checkbox" id="enableUrlActivate" name="enableUrlActivate">
+                            <strong>url_activate</strong> (Optional)
+                            <span class="help-text">Time when the URL activates - rejects requests before this time</span>
+                        </label>
+                    </div>
+                    
+                    <div class="time-inputs" id="urlActivateInputs" style="display: none;">
+                        <div class="form-group">
+                            <label for="urlActivateDatetime">Absolute Time (Optional)</label>
+                            <input 
+                                type="datetime-local" 
+                                id="urlActivateDatetime" 
+                                name="urlActivateDatetime"
+                            >
+                        </div>
+                        
+                        <div class="offset-inputs">
+                            <span class="offset-label">OR Time from now:</span>
+                            <div class="offset-group">
+                                <input 
+                                    type="number" 
+                                    id="urlActivateDays" 
+                                    name="urlActivateDays" 
+                                    min="0" 
+                                    value="0"
+                                    placeholder="0"
+                                >
+                                <label for="urlActivateDays">days</label>
+                            </div>
+                            <div class="offset-group">
+                                <input 
+                                    type="number" 
+                                    id="urlActivateHours" 
+                                    name="urlActivateHours" 
+                                    min="0" 
+                                    value="0"
+                                    placeholder="0"
+                                >
+                                <label for="urlActivateHours">hours</label>
+                            </div>
+                            <div class="offset-group">
+                                <input 
+                                    type="number" 
+                                    id="urlActivateMinutes" 
+                                    name="urlActivateMinutes" 
+                                    min="0" 
+                                    value="0"
+                                    placeholder="0"
+                                >
+                                <label for="urlActivateMinutes">minutes</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stream Expire (Optional) -->
+                <div class="policy-param optional">
+                    <div class="param-header">
+                        <label>
+                            <input type="checkbox" id="enableStreamExpire" name="enableStreamExpire">
+                            <strong>stream_expire</strong> (Optional)
+                            <span class="help-text">Time when the stream expires - forcibly terminates playback at this time</span>
+                        </label>
+                    </div>
+                    
+                    <div class="time-inputs" id="streamExpireInputs" style="display: none;">
+                        <div class="form-group">
+                            <label for="streamExpireDatetime">Absolute Time (Optional)</label>
+                            <input 
+                                type="datetime-local" 
+                                id="streamExpireDatetime" 
+                                name="streamExpireDatetime"
+                            >
+                        </div>
+                        
+                        <div class="offset-inputs">
+                            <span class="offset-label">OR Time from now:</span>
+                            <div class="offset-group">
+                                <input 
+                                    type="number" 
+                                    id="streamExpireDays" 
+                                    name="streamExpireDays" 
+                                    min="0" 
+                                    value="0"
+                                    placeholder="0"
+                                >
+                                <label for="streamExpireDays">days</label>
+                            </div>
+                            <div class="offset-group">
+                                <input 
+                                    type="number" 
+                                    id="streamExpireHours" 
+                                    name="streamExpireHours" 
+                                    min="0" 
+                                    value="0"
+                                    placeholder="0"
+                                >
+                                <label for="streamExpireHours">hours</label>
+                            </div>
+                            <div class="offset-group">
+                                <input 
+                                    type="number" 
+                                    id="streamExpireMinutes" 
+                                    name="streamExpireMinutes" 
+                                    min="0" 
+                                    value="0"
+                                    placeholder="0"
+                                >
+                                <label for="streamExpireMinutes">minutes</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Allow IP (Optional) -->
+                <div class="policy-param optional">
+                    <div class="param-header">
+                        <label>
+                            <input type="checkbox" id="enableAllowIp" name="enableAllowIp">
+                            <strong>allow_ip</strong> (Optional)
+                            <span class="help-text">Allowed client IP address range in CIDR notation</span>
+                        </label>
+                    </div>
+                    
+                    <div class="form-group" id="allowIpInput" style="display: none;">
+                        <input 
+                            type="text" 
+                            id="allowIp" 
+                            name="allowIp" 
+                            placeholder="192.168.1.0/24"
+                        >
+                    </div>
+                </div>
+
+                <!-- Real IP (Optional) -->
+                <div class="policy-param optional">
+                    <div class="param-header">
+                        <label>
+                            <input type="checkbox" id="enableRealIp" name="enableRealIp">
+                            <strong>real_ip</strong> (Optional)
+                            <span class="help-text">Allowed real IP address range (for proxied connections) in CIDR notation</span>
+                        </label>
+                    </div>
+                    
+                    <div class="form-group" id="realIpInput" style="display: none;">
+                        <input 
+                            type="text" 
+                            id="realIp" 
+                            name="realIp" 
+                            placeholder="10.0.0.0/8"
+                        >
+                    </div>
+                </div>
+            </section>
+
+            <!-- Submit Button -->
+            <div class="form-actions">
+                <button type="submit" id="generateBtn">
+                    <span id="btnText">Generate Signed URL</span>
+                    <span id="btnLoading" style="display: none;">Generating...</span>
+                </button>
+            </div>
+        </form>
+
+        <!-- Output Section -->
+        <section id="outputSection" class="output-section" style="display: none;">
+            <h3>Generated Signed URL</h3>
+            
+            <div class="output-box">
+                <div class="output-url" id="outputUrl"></div>
+                <button type="button" class="copy-btn" id="copyBtn">
+                    <span id="copyBtnText">Copy to Clipboard</span>
+                    <span id="copyBtnSuccess" style="display: none;">✓ Copied!</span>
+                </button>
+            </div>
+
+            <div class="output-details">
+                <details>
+                    <summary>View Details</summary>
+                    <div class="details-content">
+                        <div class="detail-item">
+                            <strong>Policy JSON:</strong>
+                            <pre id="policyJson"></pre>
+                        </div>
+                        <div class="detail-item">
+                            <strong>Encoded Policy:</strong>
+                            <code id="encodedPolicy"></code>
+                        </div>
+                        <div class="detail-item">
+                            <strong>Signature:</strong>
+                            <code id="signature"></code>
+                        </div>
+                        <div class="detail-item" id="urlForSigDetail">
+                            <strong>URL Used for Signature:</strong>
+                            <code id="urlForSignature"></code>
+                        </div>
+                        <div class="detail-item" id="srtInfo" style="display: none;">
+                            <div class="info-badge">SRT URL Detected</div>
+                            <p id="srtInfoText"></p>
+                        </div>
+                    </div>
+                </details>
+            </div>
+        </section>
+
+        <!-- Error Section -->
+        <section id="errorSection" class="error-section" style="display: none;">
+            <h3>Error</h3>
+            <div class="error-message" id="errorMessage"></div>
+        </section>
+
+        <footer>
+            <p>
+                <a href="https://ovenmedialabs.com/docs/ome/access-control/signedpolicy" target="_blank">
+                    📖 OvenMediaEngine Signed Policy Documentation
+                </a>
+            </p>
+            <p class="footer-note">
+                Note: Secret keys are not stored and are only used for signature generation in this session.
+            </p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
